@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order placed - Mango Mart</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="success" data-protected="1">
+<header id="hdr"></header>
+<main id="app"></main>
+<footer id="ftr"></footer>
+<div id="toast" role="status"></div>
+<script src="common.js"></script>
+<script>
+page(() => {
+  const o = S.get('mm_last', null);
+  if (!o) {
+    $('app').innerHTML = `<div class="card empty"><p>No recent order.</p><a class="btn" href="orders.html">View my orders</a></div>`;
+    return;
+  }
+  $('app').innerHTML = `<div class="card narrow" style="text-align:center"><div class="tick">✅</div><h1>Order placed!</h1>
+    <p class="sub">Thanks, ${esc(me().name.split(' ')[0])}. This was a pretend order, so nothing will arrive. Sadly.</p>
+    <p><b>Order ${esc(o.id)}</b><br>Total paid (fake): ${inr(o.total)}</p>
+    <a class="btn" href="orders.html">View my orders</a> <a class="btn ghost" href="index.html">Keep shopping</a></div>`;
+});
+</script>
+</body>
+</html>

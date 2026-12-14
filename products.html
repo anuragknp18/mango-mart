@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Products - Mango Mart</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="products">
+<header id="hdr"></header>
+<main id="app"></main>
+<footer id="ftr"></footer>
+<div id="toast" role="status"></div>
+<script src="common.js"></script>
+<script>
+page(() => {
+  const shop = { q: '', cat: 'All' };
+  const cats = ['All', ...new Set(PRODUCTS.map(p => p.cat))];
+
+  function gridHTML() {
+    const q = shop.q.trim().toLowerCase();
+    const list = PRODUCTS.filter(p => (shop.cat === 'All' || p.cat === shop.cat) && p.name.toLowerCase().includes(q));
+    return list.length ? `<div class="grid">${list.map(prodCard).join('')}</div>`
+      : `<div class="empty"><div class="e">🔍</div>Nothing matches that search.</div>`;
+  }
+  function chipsHTML() {
+    return cats.map(c => `<button class="chip ${c === shop.cat ? 'on' : ''}" data-cat="${c}">${c}</button>`).join('');
+  }
+
+  $('app').innerHTML = `<h1>All products</h1><p class="sub">${PRODUCTS.length} items to choose from.</p>
+    <input id="q" placeholder="Search products..." style="max-width:360px;margin-bottom:14px" aria-label="Search products">
+    <div class="chips" id="chips">${chipsHTML()}</div>
+    <div id="grid">${gridHTML()}</div>`;
+
+  $('q').addEventListener('input', e => { shop.q = e.target.value; $('grid').innerHTML = gridHTML(); });
+  $('chips').addEventListener('click', e => {
+    const b = e.target.closest('[data-cat]'); if (!b) return;
+    shop.cat = b.dataset.cat; $('chips').innerHTML = chipsHTML(); $('grid').innerHTML = gridHTML();
+  });
+});
+</script>
+</body>
+</html>

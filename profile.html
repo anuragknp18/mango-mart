@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My profile - Mango Mart</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="profile" data-protected="1">
+<header id="hdr"></header>
+<main id="app"></main>
+<footer id="ftr"></footer>
+<div id="toast" role="status"></div>
+<script src="common.js"></script>
+<script>
+page(() => {
+  const u = me();
+  $('app').innerHTML = `<h1>My profile</h1><p class="sub">Your details are used to pre-fill checkout.</p>
+  <form class="card f" id="form" style="max-width:600px">
+    <div style="display:flex;gap:16px;align-items:center" id="pav">${avatar(u)}
+      <div><b>Avatar colour</b><div class="swatches" style="margin-top:6px">
+        ${COLORS.map(c => `<span class="sw ${c === (u.color || COLORS[0]) ? 'on' : ''}" style="background:${c}" data-color="${c}"></span>`).join('')}
+      </div></div></div>
+    <label>Full name<input name="name" required value="${esc(u.name)}"></label>
+    <label>Email<input value="${esc(u.email)}" readonly></label>
+    <label>Phone<input name="phone" inputmode="tel" value="${esc(u.phone || '')}" placeholder="+91 98765 43210"></label>
+    <label>Address<input name="address" value="${esc(u.address || '')}"></label>
+    <div class="row"><label>City<input name="city" value="${esc(u.city || '')}"></label>
+      <label>PIN code<input name="pin" maxlength="6" pattern="[0-9]{6}|" value="${esc(u.pin || '')}"></label></div>
+    <p class="err" id="err"></p><div><button class="btn">Save changes</button></div>
+  </form>`;
+
+  /* avatar colour saves straight away */
+  $('pav').addEventListener('click', e => {
+    const s = e.target.closest('[data-color]'); if (!s) return;
+    document.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === s));
+    updateUser({ color: s.dataset.color });
+    $('pav').firstElementChild.outerHTML = avatar(me());
+  });
+  $('form').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const d = Object.fromEntries(new FormData(ev.target));
+    if (d.pin && !/^\d{6}$/.test(d.pin)) return setErr('PIN code must be 6 digits.');
+    updateUser({ name: d.name.trim(), phone: d.phone.trim(), address: d.address.trim(), city: d.city.trim(), pin: d.pin.trim() });
+    renderChrome(); setErr(''); toast('Profile saved');
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My orders - Mango Mart</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="orders" data-protected="1">
+<header id="hdr"></header>
+<main id="app"></main>
+<footer id="ftr"></footer>
+<div id="toast" role="status"></div>
+<script src="common.js"></script>
+<script>
+page(() => {
+  const o = ordersOf(me().email);
+  $('app').innerHTML = `<h1>My orders</h1><p class="sub">${o.length ? o.length + ' order(s)' : 'Nothing yet'}</p>` +
+    (o.length ? o.map(x => `<div class="card" style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div><b>${esc(x.id)}</b><div class="sub" style="margin:0">${new Date(x.date).toLocaleString()} · paid with ${esc(x.method)}</div></div>
+        <div><span class="status">Processing</span> <b style="margin-left:8px">${inr(x.total)}</b></div></div>
+      ${x.items.map(i => `<div class="line"><div class="pic">${i.emoji}</div><div class="grow">${esc(i.name)}</div><span>× ${i.qty}</span><b>${inr(i.price * i.qty)}</b></div>`).join('')}
+      <div class="sub" style="margin:8px 0 0;font-size:14px">Ship to: ${esc(x.ship)}</div></div>`).join('')
+    : `<div class="card empty"><div class="e">📦</div><p>You haven't placed any orders.</p><a class="btn" href="products.html">Start shopping</a></div>`);
+});
+</script>
+</body>
+</html>

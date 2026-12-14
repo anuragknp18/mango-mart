@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up - Mango Mart</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="signup" data-guest="1">
+<header id="hdr"></header>
+<main id="app">
+  <div class="card narrow">
+    <h1>Create account</h1>
+    <p class="sub">It takes ten seconds.</p>
+    <div class="warn">Demo only. Your details stay in this browser. Use a throwaway password.</div>
+    <form class="f" id="form">
+      <label>Full name<input name="name" required autocomplete="name"></label>
+      <label>Email<input name="email" type="email" required autocomplete="email"></label>
+      <label>Password (6+ characters)<input name="password" type="password" required minlength="6" autocomplete="new-password"></label>
+      <label>Confirm password<input name="confirm" type="password" required autocomplete="new-password"></label>
+      <p class="err" id="err"></p>
+      <button class="btn block">Sign up</button>
+    </form>
+    <p class="sub" style="margin:16px 0 0">Already registered? <a href="login.html">Log in</a></p>
+  </div>
+</main>
+<footer id="ftr"></footer>
+<div id="toast" role="status"></div>
+<script src="common.js"></script>
+<script>
+page(() => {
+  $('form').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const d = Object.fromEntries(new FormData(ev.target));
+    const email = d.email.trim().toLowerCase();
+    if (d.name.trim().length < 2) return setErr('Please enter your name.');
+    if (!/^\S+@\S+\.\S+$/.test(email)) return setErr('That email looks wrong.');
+    if (d.password.length < 6) return setErr('Password must be at least 6 characters.');
+    if (d.password !== d.confirm) return setErr('Passwords do not match.');
+    if (users().some(u => u.email === email)) return setErr('An account with that email already exists.');
+    S.set('mm_users', [...users(), { name: d.name.trim(), email, pw: hash(d.password), joined: Date.now(), color: COLORS[0] }]);
+    S.set('mm_session', email);
+    const next = S.get('mm_next', null); S.set('mm_next', null);
+    flash('Account created. Welcome!');
+    go(next || 'home');
+  });
+});
+</script>
+</body>
+</html>

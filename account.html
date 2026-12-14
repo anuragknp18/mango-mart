@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My account - Mango Mart</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="account" data-protected="1">
+<header id="hdr"></header>
+<main id="app"></main>
+<footer id="ftr"></footer>
+<div id="toast" role="status"></div>
+<script src="common.js"></script>
+<script>
+page(() => {
+  const u = me(), o = ordersOf(u.email), spent = o.reduce((a, x) => a + x.total, 0);
+  $('app').innerHTML = `
+  <div style="display:flex;gap:16px;align-items:center;margin-bottom:20px">${avatar(u)}
+    <div><h1 style="margin:0">Hi, ${esc(u.name.split(' ')[0])}</h1>
+    <p class="sub" style="margin:0">${esc(u.email)} · member since ${new Date(u.joined).toLocaleDateString()}</p></div></div>
+  <div class="stats">
+    <div class="card stat"><b>${o.length}</b><span>Orders placed</span></div>
+    <div class="card stat"><b>${inr(spent)}</b><span>Total spent (fake)</span></div>
+    <div class="card stat"><b>${cartCount()}</b><span>Items in cart</span></div>
+  </div>
+  <div class="grid" style="margin-bottom:24px">
+    <a class="card" href="orders.html" style="text-decoration:none"><h3>📦 My orders</h3><span class="sub">Track what you bought.</span></a>
+    <a class="card" href="profile.html" style="text-decoration:none"><h3>👤 My profile</h3><span class="sub">Name, phone, address, avatar.</span></a>
+    <a class="card" href="cart.html" style="text-decoration:none"><h3>🛒 My cart</h3><span class="sub">Pick up where you left off.</span></a>
+  </div>
+  <div class="two">
+    <div class="card"><h3>Change password</h3>
+      <form class="f" id="pwform">
+        <label>Current password<input name="old" type="password" required></label>
+        <label>New password (6+)<input name="nw" type="password" required minlength="6"></label>
+        <p class="err" id="err"></p><button class="btn">Update password</button>
+      </form></div>
+    <div class="card"><h3>Session</h3><p class="sub">Log out on this browser, or delete your demo account entirely.</p>
+      <button class="btn ghost" id="logout">Log out</button> <button class="btn danger" id="delete">Delete account</button></div>
+  </div>`;
+
+  $('pwform').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const d = Object.fromEntries(new FormData(ev.target));
+    if (me().pw !== hash(d.old)) return setErr('Current password is wrong.');
+    updateUser({ pw: hash(d.nw) }); ev.target.reset(); setErr(''); toast('Password updated');
+  });
+  $('logout').addEventListener('click', () => { S.set('mm_session', null); S.set('mm_next', null); flash('Logged out'); go('home'); });
+  $('delete').addEventListener('click', e => {
+    const b = e.currentTarget;
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Click again to confirm'; return; }
+    const em = S.get('mm_session');
+    S.set('mm_users', users().filter(x => x.email !== em));
+    const all = S.get('mm_orders', {}); delete all[em]; S.set('mm_orders', all);
+    S.set('mm_session', null); flash('Account deleted'); go('home');
+  });
+});
+</script>
+</body>
+</html>

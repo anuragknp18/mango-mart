@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home - Mango Mart</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home">
+<header id="hdr"></header>
+<main id="app"></main>
+<footer id="ftr"></footer>
+<div id="toast" role="status"></div>
+<script src="common.js"></script>
+<script>
+page(() => {
+  const u = me();
+  $('app').innerHTML = `
+  <section class="hero"><div><h1>Fresh finds, delivered to your door.</h1>
+    <p class="sub">Fruit, bakes, pantry staples and drinks. This is a practice shop, so go ahead and click everything.</p>
+    <a class="btn" href="products.html">Shop now</a> ${u ? '' : '<a class="btn ghost" href="signup.html">Create account</a>'}</div>
+    <div class="big">🥭</div></section>
+  <h2>Popular right now</h2>
+  <div class="grid">${PRODUCTS.slice(0, 4).map(prodCard).join('')}</div>
+  <h2>Why Mango Mart?</h2>
+  <div class="grid">
+    <div class="card"><h3>🚚 Free delivery</h3><span class="sub">On orders above ₹999.</span></div>
+    <div class="card"><h3>🌱 Fresh daily</h3><span class="sub">Pretend we sourced it this morning.</span></div>
+    <div class="card"><h3>🔒 Fake checkout</h3><span class="sub">No real money ever moves.</span></div>
+  </div>`;
+});
+</script>
+</body>
+</html>

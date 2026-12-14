@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in - Mango Mart</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="login" data-guest="1">
+<header id="hdr"></header>
+<main id="app">
+  <div class="card narrow">
+    <h1>Welcome back</h1>
+    <p class="sub">Log in to your Mango Mart account.</p>
+    <form class="f" id="form">
+      <label>Email<input name="email" type="email" required autocomplete="email"></label>
+      <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+      <p class="err" id="err"></p>
+      <button class="btn block">Log in</button>
+    </form>
+    <p class="sub" style="margin:16px 0 0">New here? <a href="signup.html">Create an account</a></p>
+  </div>
+</main>
+<footer id="ftr"></footer>
+<div id="toast" role="status"></div>
+<script src="common.js"></script>
+<script>
+page(() => {
+  $('form').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const d = Object.fromEntries(new FormData(ev.target));
+    const email = d.email.trim().toLowerCase(), u = users().find(x => x.email === email);
+    if (!u || u.pw !== hash(d.password)) return setErr('Wrong email or password.');
+    S.set('mm_session', email);
+    const next = S.get('mm_next', null); S.set('mm_next', null);
+    flash('Logged in');
+    go(next || 'home');
+  });
+});
+</script>
+</body>
+</html>
